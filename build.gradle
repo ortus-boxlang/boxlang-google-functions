@@ -7,7 +7,7 @@ import java.util.Date
 plugins {
     id 'java'
     // For source code formatting
-    id "com.diffplug.spotless" version "8.10.3"
+    id "com.diffplug.spotless" version "8.12.0"
 	// https://github.com/harbby/gradle-serviceloader
     id "com.github.harbby.gradle.serviceloader" version "1.1.9"
 	// Shadow
@@ -15,7 +15,7 @@ plugins {
     // Download task
     id "de.undercouch.download" version "5.7.0"
     // CycloneDX SBOM generation
-    id "org.cyclonedx.bom" version "2.3.1"
+    id "org.cyclonedx.bom" version "3.6.1"
 	// Task visualizer
 	id "com.dorongold.task-tree" version "4.0.2"
 	// Maven Publisher
@@ -381,18 +381,16 @@ shadowJar.finalizedBy( buildTestZip )
  * META-INF/maven and scanners cannot see the bundled dependencies. Test dependencies are excluded.
  * Output: build/sbom/boxlang-google-functions-{version}.cdx.json
  */
-tasks.named( "cyclonedxBom" ) {
+tasks.named( "cyclonedxDirectBom" ) {
 	includeConfigs = [ "runtimeClasspath" ]
-	projectType = "library"
-	schemaVersion = "1.6"
-	outputFormat = "json"
+	projectType = org.cyclonedx.model.Component.Type.LIBRARY
+	schemaVersion = org.cyclonedx.Version.VERSION_16
 	includeLicenseText = false
-	destination = layout.buildDirectory.dir( "sbom" ).get().asFile
-	outputName = "boxlang-google-functions-${version}.cdx"
+	jsonOutput = layout.buildDirectory.file( "sbom/boxlang-google-functions-${version}.cdx.json" )
 }
 
 task buildMainZip( type: Zip ) {
-	dependsOn cyclonedxBom
+	dependsOn cyclonedxDirectBom
 
 	archiveFileName = "${project.name}-${version}.zip"
 	from 'src/main/resources/Lambda.bx'
